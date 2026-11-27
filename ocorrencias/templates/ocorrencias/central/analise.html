@@ -1,0 +1,48 @@
+{% extends "base/central.html" %}
+{% load icones formatacao %}
+{% block title %}Analisar {{ ocorrencia.protocolo }}{% endblock %}
+{% block cabecalho %}
+<a class="voltar-link" href="{% url 'ocorrencias:central_detalhe' ocorrencia.codigo %}">{% icone "voltar" 16 %}Voltar para {{ ocorrencia.protocolo }}</a>
+<div class="cabecalho"><div style="display:flex;flex-direction:column;gap:4px"><h1>Analisar e classificar</h1>{% include "ocorrencias/central/_resumo.html" %}</div></div>
+{% endblock %}
+{% block conteudo %}
+<div class="grade-form">
+  <form method="post" class="painel form" novalidate>
+    {% csrf_token %}
+    {% include "parciais/erros_form.html" %}
+    {% if not pode_editar %}<div class="aviso aviso-neutro">{% icone "info" 18 %}<span>A ocorrência está encerrada: a classificação e as observações não podem mais ser revistas.</span></div>{% endif %}
+    <fieldset class="campo{% if form.risco.errors %} com-erro{% endif %}" style="border:none;padding:0;margin:0">
+      <legend class="rotulo" style="margin-bottom:6px">Classificação de risco *</legend>
+      <div class="opcoes-radio">
+        {% for r in form.risco %}<label for="{{ r.id_for_label }}">{{ r.tag }}{{ r.choice_label }}</label>{% endfor %}
+      </div>
+      {% for e in form.risco.errors %}<span class="erro-campo">{{ e }}</span>{% endfor %}
+    </fieldset>
+    <div class="campo{% if form.observacoes.errors %} com-erro{% endif %}">
+      <label for="{{ form.observacoes.id_for_label }}">Observações da análise</label>
+      {{ form.observacoes }}
+      <div class="cartao-linha"><span class="dica">Uso interno da Central · não é exibido ao morador</span><span class="contador" data-contador-de="{{ form.observacoes.id_for_label }}">0 / 2.000</span></div>
+      {% for e in form.observacoes.errors %}<span class="erro-campo">{{ e }}</span>{% endfor %}
+    </div>
+    {% include "parciais/campo.html" with campo=form.verificacao_adicional rotulo="Necessidade de verificação adicional" %}
+    <span class="dica">Responsável: {{ user.nome }} · data e hora registradas ao salvar</span>
+    <div class="botoes">
+      <a class="btn btn-secundario" href="{% url 'ocorrencias:central_detalhe' ocorrencia.codigo %}">Cancelar</a>
+      <button class="btn btn-primario" type="submit" {% if not pode_editar %}disabled{% endif %}>Salvar análise</button>
+    </div>
+  </form>
+  <aside class="coluna">
+    <section class="painel">
+      <h2>Validação da ocorrência</h2>
+      <p style="font-size:13px;line-height:1.5">Entre em contato com o morador que registrou e com os envolvidos. Anote nas observações a data e a hora de cada contato.</p>
+      <div class="aviso aviso-emergencia">{% icone "alerta" 18 %}<span>Se ninguém responder em até 12 horas após o contato, registre a ocorrência como denúncia falsa.</span></div>
+      <a class="btn btn-secundario" href="{% url 'ocorrencias:denuncias' %}?ocorrencia={{ ocorrencia.codigo }}">Registrar suspeita de denúncia falsa</a>
+    </section>
+    <section class="painel">
+      <h2>Contato do morador</h2>
+      <strong>{{ ocorrencia.morador.nome }}</strong>
+      <span>{{ ocorrencia.morador.telefone|telefone }}</span>
+    </section>
+  </aside>
+</div>
+{% endblock %}

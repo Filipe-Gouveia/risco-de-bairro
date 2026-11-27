@@ -1,0 +1,98 @@
+{% extends "base/central.html" %}
+{% load icones formatacao static %}
+{% block title %}{{ ocorrencia.protocolo }}{% endblock %}
+{% block head_extra %}{% if mapa %}{% include "base/leaflet.html" %}{% endif %}{% endblock %}
+{% block cabecalho %}
+<a class="voltar-link" href="{% url voltar.rota %}">{% icone "voltar" 16 %}{{ voltar.rotulo }}</a>
+<div style="display:flex;flex-direction:column;gap:8px">
+  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+    <h1 style="font-size:26px">{{ ocorrencia.protocolo }}</h1>
+    <span class="chip {{ ocorrencia.status|classe_status }}">{{ ocorrencia.get_status_display }}</span>
+    {% if analise %}<span class="chip {{ analise.risco|classe_risco }}">Risco {{ analise.get_risco_display|lower }}</span>{% else %}<span class="chip chip-neutro">Não classificada</span>{% endif %}
+  </div>
+  <span class="sub muted">{{ ocorrencia.get_tipo_display }} · registrada em {{ ocorrencia.registrada_em|date:"d/m/Y \à\s H:i" }} · última atualização em {{ ocorrencia.status_atualizado_em|date:"d/m/Y \à\s H:i" }}</span>
+  {% if not ocorrencia.detalhes_eliminados %}
+  <div class="acoes-detalhe">
+    <a class="btn btn-primario" href="{% url 'ocorrencias:analise' ocorrencia.codigo %}">Analisar e classificar</a>
+    <a class="btn btn-secundario" href="{% url 'ocorrencias:status' ocorrencia.codigo %}">Atualizar status</a>
+    <a class="btn btn-secundario" href="{% url 'notificacoes:alertas' %}?ocorrencia={{ ocorrencia.codigo }}">Emitir alerta</a>
+    <a class="btn btn-secundario" href="{% url 'ocorrencias:denuncias' %}?ocorrencia={{ ocorrencia.codigo }}">Suspeita de denúncia falsa</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
+{% block conteudo %}
+<div class="grade-detalhe">
+  <div class="coluna">
+    <section class="painel">
+      <h2>Dados da ocorrência</h2>
+      <div class="grade-dados">
+        <div class="dado"><span>Tipo</span><strong>{{ ocorrencia.get_tipo_display }}</strong></div>
+        <div class="dado"><span>Data e hora do registro</span><strong>{{ ocorrencia.registrada_em|date:"d/m/Y \à\s H:i" }}</strong></div>
+      </div>
+      <div class="dado"><span>Localização</span></div>
+      {% if mapa %}<div class="mapa-caixa" id="mapa-detalhe" style="height:200px"><div class="mapa-indisponivel">Mapa indisponível no momento.</div></div>{{ mapa|json_script:"dados-mapa" }}
+      {% else %}<div class="aviso aviso-neutro">{% icone "info" 18 %}<span>Registrada só com o endereço em texto, sem coordenadas no mapa.</span></div>{% endif %}
+      <p style="font-size:14px">{{ ocorrencia.endereco_texto }}{% if ocorrencia.ponto_referencia %} · Ponto de referência: {{ ocorrencia.ponto_referencia }}{% endif %} <span class="muted pequeno">({{ ocorrencia.get_origem_local_display|lower }})</span></p>
+      {% if ocorrencia.detalhes_eliminados %}
+      <div class="aviso aviso-neutro">{% icone "info" 18 %}<span>Registro resumido: descrição, evidências, análise e histórico foram eliminados após 3 meses (RNF007).</span></div>
+      {% else %}
+      <div class="dado"><span>Descrição</span><p style="line-height:1.5">{{ ocorrencia.descricao|linebreaksbr }}</p></div>
+      <div class="dado"><span>Evidências ({{ ocorrencia.evidencias.all|length }})</span></div>
+      <div class="arquivos" style="flex-direction:row;flex-wrap:wrap">
+        {% for e in ocorrencia.evidencias.all %}
+        <a class="arquivo" href="{% url 'ocorrencias:evidencia' ocorrencia.codigo e.codigo %}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;padding:6px 10px">
+          <span class="ico" style="width:28px;height:28px">{% if e.categoria == 'VIDEO' %}{% icone "video" 16 %}{% elif e.categoria == 'PDF' %}{% icone "documento" 16 %}{% else %}{% icone "imagem" 16 %}{% endif %}</span>
+          <span class="nome" style="font-weight:500;font-size:13px">{{ e.nome_original }} · {{ e.tamanho_bytes|tamanho_arquivo }}</span>
+        </a>
+        {% empty %}<span class="muted pequeno">Nenhuma evidência enviada.</span>{% endfor %}
+      </div>
+      {% endif %}
+    </section>
+    <section class="painel">
+      <h2>Histórico de atualizações</h2>
+      {% for h in historico %}
+      <div class="par" style="border-bottom:1px solid #F1F5F9;padding-bottom:8px;flex-wrap:wrap">
+        <div style="display:flex;flex-direction:column;gap:2px;min-width:0">
+          <span style="color:var(--texto)"><strong>{% if h.tipo == 'STATUS' or h.tipo == 'REGISTRO' %}{{ h.valor_novo|rotulo }}{% else %}{{ h.get_tipo_display }} · {{ h.campo|nome_campo }}{% endif %}</strong> · {% if h.responsavel %}por {{ h.responsavel.nome }}{% else %}pelo sistema{% endif %}</span>
+          {% if h.tipo == 'ANALISE' or h.tipo == 'DENUNCIA' %}<span class="pequeno muted">{% if h.valor_anterior %}{{ h.valor_anterior|rotulo|truncatechars:80 }} → {% endif %}{{ h.valor_novo|rotulo|truncatechars:80 }}</span>{% endif %}
+          {% if h.observacao %}<span class="pequeno">Observação ao morador: {{ h.observacao }}</span>{% endif %}
+          {% if h.justificativa %}<span class="pequeno">Justificativa do retorno: {{ h.justificativa }}</span>{% endif %}
+        </div>
+        <span>{{ h.criado_em|date:"d/m/Y H:i" }}</span>
+      </div>
+      {% empty %}<span class="muted pequeno">Sem registros no histórico.</span>{% endfor %}
+    </section>
+  </div>
+  <div class="coluna">
+    <section class="painel">
+      <h2>Morador que registrou</h2>
+      <div style="display:flex;align-items:center;gap:12px">
+        <span class="avatar avatar-g" style="width:52px;height:52px">{% if ocorrencia.morador.foto %}<img src="{% url 'contas:foto' ocorrencia.morador.codigo %}" alt="Foto de {{ ocorrencia.morador.nome }}">{% else %}{{ ocorrencia.morador.nome|iniciais }}{% endif %}</span>
+        <strong>{{ ocorrencia.morador.nome }}</strong>
+      </div>
+      <div class="dado"><span>Endereço</span><strong>{{ ocorrencia.morador.endereco_resumido }}</strong></div>
+      <div class="dado"><span>Telefone</span><strong>{{ ocorrencia.morador.telefone|telefone }}</strong></div>
+    </section>
+    <section class="painel">
+      <h2>Análise</h2>
+      {% if analise %}
+      <div class="par"><span>Classificação de risco</span><strong>{{ analise.get_risco_display }}</strong></div>
+      <div class="par"><span>Verificação adicional</span><strong>{{ analise.verificacao_adicional|yesno:"Sim,Não" }}</strong></div>
+      <div class="par"><span>Responsável</span><strong>{{ analise.responsavel.nome }} · {{ analise.analisada_em|date:"d/m H:i" }}</strong></div>
+      <div class="nota-interna"><strong>Observações internas · não exibidas ao morador</strong>{{ analise.observacoes|default:"Sem observações." }}</div>
+      {% else %}
+      <span class="muted" style="font-size:13px">Ocorrência ainda não analisada.</span>
+      {% endif %}
+    </section>
+    {% if ocorrencia.denuncia %}
+    <section class="painel">
+      <h2>Possível denúncia falsa</h2>
+      <div class="par"><span>Situação</span><strong>{{ ocorrencia.denuncia.get_situacao_display }}</strong></div>
+      <a class="acao" href="{% url 'ocorrencias:denuncias' %}?ocorrencia={{ ocorrencia.codigo }}">Abrir análise</a>
+    </section>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}{% if mapa %}<script src="{% static 'js/mapa_ponto.js' %}" defer></script>{% endif %}{% endblock %}

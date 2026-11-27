@@ -1,0 +1,4 @@
+Leaflet 1.9.4 — biblioteca de mapas usada com o OpenStreetMap (RF004 e RF014).
+Origem: https://github.com/Leaflet/Leaflet/releases/download/v1.9.4/leaflet.zip
+Licença: BSD 2-Clause — Copyright (c) 2010-2023, Vladimir Agafonkin; Copyright (c) 2010-2011, CloudMade.
+Os arquivos ficam no próprio projeto para não depender de CDN (OWASP A08).

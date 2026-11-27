@@ -1,0 +1,10 @@
+{% load icones %}
+<div class="campo{% if campo.errors %} com-erro{% endif %}">
+  <label for="{{ campo.id_for_label }}">{% if rotulo %}{{ rotulo }}{% else %}{{ campo.label }}{% endif %}{% if obrigatorio %} *{% endif %}</label>
+  <div class="senha-caixa">
+    {{ campo }}
+    <button type="button" data-mostrar-senha="{{ campo.id_for_label }}" aria-label="Mostrar senha">{% icone "olho" 20 %}</button>
+  </div>
+  {% if dica %}<span class="dica">{{ dica }}</span>{% endif %}
+  {% for e in campo.errors %}<span class="erro-campo">{{ e }}</span>{% endfor %}
+</div>

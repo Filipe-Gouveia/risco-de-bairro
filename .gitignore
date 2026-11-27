@@ -1,0 +1,10 @@
+.venv/
+venv/
+__pycache__/
+*.pyc
+.env
+arquivos_privados/
+staticfiles/
+.coverage
+htmlcov/
+.ruff_cache/

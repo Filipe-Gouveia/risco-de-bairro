@@ -1,0 +1,27 @@
+{% extends "base/base.html" %}
+{% load icones %}
+{% block title %}Entrar{% endblock %}
+{% block corpo %}
+<main class="acesso" style="background:var(--fundo)">
+  <div class="painel" style="max-width:440px;width:100%;margin:0 auto;padding:32px;gap:24px">
+    <div class="marca">
+      <div class="logo">{% icone "escudo" 34 %}</div>
+      <h1>Riscos de Bairro</h1>
+      <span>Acesse com seu CPF ou e-mail</span>
+    </div>
+    <form method="post" class="form" novalidate>
+      {% csrf_token %}
+      {% include "parciais/mensagens.html" %}
+      {% include "parciais/erros_form.html" %}
+      <input type="hidden" name="next" value="{{ next }}">
+      <div class="campo">
+        <label for="{{ form.identificador.id_for_label }}">CPF ou e-mail</label>
+        {{ form.identificador }}
+      </div>
+      {% include "parciais/campo_senha.html" with campo=form.senha %}
+      <button type="submit" class="btn btn-primario btn-grande">Entrar</button>
+    </form>
+    <div class="aviso aviso-neutro">{% icone "info" 18 %}<span>Após o acesso, você é levado à área do seu perfil. Por segurança, a sessão expira após 30 minutos sem uso. No primeiro acesso de uma conta da Central, a troca da senha temporária é obrigatória.</span></div>
+  </div>
+</main>
+{% endblock %}

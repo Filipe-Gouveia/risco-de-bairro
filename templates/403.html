@@ -1,0 +1,8 @@
+{% extends "base/base.html" %}
+{% block title %}Acesso negado{% endblock %}
+{% block corpo %}
+<main class="acesso" style="max-width:480px;margin:0 auto">
+  <div class="marca"><h1>Acesso negado</h1><span>Seu perfil não tem permissão para abrir esta página.</span></div>
+  <a class="btn btn-primario btn-grande" href="{% url 'raiz' %}">Voltar ao início</a>
+</main>
+{% endblock %}

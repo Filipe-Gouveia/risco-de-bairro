@@ -1,0 +1,1 @@
+{% load formatacao %}<span class="sub">{{ ocorrencia.protocolo }} · {{ ocorrencia.get_tipo_display }} · {{ ocorrencia.logradouro }}{% if ocorrencia.numero %}, {{ ocorrencia.numero }}{% endif %} · {{ ocorrencia.registrada_em|date:"d/m/Y H:i" }}</span>

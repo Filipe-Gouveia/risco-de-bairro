@@ -1,0 +1,27 @@
+{% extends "base/central.html" %}
+{% load icones %}
+{% block title %}Editar usuário{% endblock %}
+{% block cabecalho %}
+<a class="voltar-link" href="{% url 'contas:usuario_detalhe' usuario.codigo %}">{% icone "voltar" 16 %}Voltar para {{ usuario.nome }}</a>
+<div class="cabecalho"><div style="display:flex;flex-direction:column;gap:4px"><h1>Editar usuário</h1><span class="sub">{{ usuario.get_perfil_display }} · o perfil de acesso não pode ser alterado</span></div></div>
+{% endblock %}
+{% block conteudo %}
+<form method="post" class="painel form" novalidate style="max-width:720px">
+  {% csrf_token %}
+  {% include "parciais/erros_form.html" %}
+  {% include "parciais/campo.html" with campo=form.nome rotulo="Nome completo" obrigatorio=True %}
+  <div class="linha">
+    {% include "parciais/campo.html" with campo=form.cpf rotulo="CPF" obrigatorio=True %}
+    {% include "parciais/campo.html" with campo=form.telefone rotulo="Telefone" obrigatorio=True %}
+  </div>
+  {% include "parciais/campo.html" with campo=form.email rotulo="E-mail" obrigatorio=True %}
+  {% if form.data_nascimento %}
+  <div class="linha">
+    {% include "parciais/campo.html" with campo=form.data_nascimento rotulo="Data de nascimento" obrigatorio=True %}
+    {% include "parciais/campo.html" with campo=form.sexo rotulo="Sexo" obrigatorio=True %}
+  </div>
+  {% endif %}
+  <div class="aviso aviso-neutro">{% icone "info" 18 %}<span>CPF e e-mail não podem estar em uso por outra conta. Todas as alterações ficam no histórico da conta.</span></div>
+  <div class="botoes"><a class="btn btn-secundario" href="{% url 'contas:usuario_detalhe' usuario.codigo %}">Cancelar</a><button class="btn btn-primario" type="submit">Salvar alterações</button></div>
+</form>
+{% endblock %}

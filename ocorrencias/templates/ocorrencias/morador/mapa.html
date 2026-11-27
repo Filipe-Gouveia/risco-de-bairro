@@ -1,0 +1,27 @@
+{% extends "base/morador.html" %}
+{% load icones static %}
+{% block title %}Mapa de ocorrências{% endblock %}
+{% block head_extra %}{% include "base/leaflet.html" %}{% endblock %}
+{% block topo %}
+<header class="topo">
+  <div style="display:flex;flex-direction:column;gap:2px"><h1 style="font-size:20px">Mapa de ocorrências</h1>
+    <span class="muted" style="font-size:13px">{{ user.bairro }} · últimos 3 meses</span></div>
+</header>
+{% endblock %}
+{% block conteudo %}
+<div class="mapa-caixa alto" id="mapa-calor" data-url="{% url 'ocorrencias:mapa_dados' %}" style="min-height:420px">
+  <div class="mapa-indisponivel">Mapa indisponível no momento. Tente novamente mais tarde.</div>
+</div>
+<section class="cartao">
+  <h2 class="rotulo">Legenda</h2>
+  <div class="legenda">
+    <span class="item"><span class="cor cor-baixa"></span>Baixa concentração (1 a 2 ocorrências)</span>
+    <span class="item"><span class="cor cor-media"></span>Média (3 a 5 ocorrências)</span>
+    <span class="item"><span class="cor cor-alta"></span>Alta concentração (6 ou mais)</span>
+  </div>
+  <span class="dica">Toque em uma área para ver a quantidade de ocorrências.</span>
+</section>
+<div class="aviso aviso-info">{% icone "info" 18 %}<span>Por segurança, o mapa mostra apenas a concentração de ocorrências por região, sem o local exato de cada registro.</span></div>
+{{ mapa|json_script:"dados-mapa" }}
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/mapa_calor.js' %}" defer></script>{% endblock %}

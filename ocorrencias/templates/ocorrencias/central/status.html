@@ -1,0 +1,53 @@
+{% extends "base/central.html" %}
+{% load icones formatacao %}
+{% block title %}Atualizar status {{ ocorrencia.protocolo }}{% endblock %}
+{% block cabecalho %}
+<a class="voltar-link" href="{% url 'ocorrencias:central_detalhe' ocorrencia.codigo %}">{% icone "voltar" 16 %}Voltar para {{ ocorrencia.protocolo }}</a>
+<div class="cabecalho"><div style="display:flex;flex-direction:column;gap:4px"><h1>Atualizar status</h1>
+<span class="sub">{{ ocorrencia.protocolo }} · {{ ocorrencia.get_tipo_display }} · {% if analise %}Risco {{ analise.get_risco_display|lower }}{% else %}Não classificada{% endif %}</span></div></div>
+{% endblock %}
+{% block conteudo %}
+<div class="grade-form">
+  <form method="post" class="painel form" novalidate id="form-status" data-ordem-atual="{{ atual.ordem }}">
+    {% csrf_token %}
+    {% include "parciais/erros_form.html" %}
+    <div class="par" style="justify-content:flex-start;gap:8px"><span>Status atual:</span><span class="chip {{ atual.classe_css }}">{{ atual.rotulo }}</span></div>
+    <fieldset class="campo{% if form.novo_status.errors %} com-erro{% endif %}" style="border:none;padding:0;margin:0">
+      <legend class="rotulo" style="margin-bottom:6px">Novo status *</legend>
+      <div class="opcoes-lista">
+        {% for op in opcoes %}
+        <label class="{% if op.atual %}desabilitada{% endif %}">
+          <input type="radio" name="novo_status" value="{{ op.estado.codigo }}" data-ordem="{{ op.estado.ordem }}" {% if op.atual %}disabled{% endif %} {% if form.novo_status.value == op.estado.codigo %}checked{% endif %}>
+          <span class="chip {{ op.estado.classe_css }}">{{ op.estado.rotulo }}</span>
+          {% if op.atual %}<small>· status atual</small>{% elif op.retorno %}<small>· retorno exige justificativa</small>{% elif op.exige_analise %}<small>· exige análise concluída (RF008){% if not analise %} – ainda não analisada{% endif %}</small>{% endif %}
+        </label>
+        {% endfor %}
+      </div>
+      {% for e in form.novo_status.errors %}<span class="erro-campo">{{ e }}</span>{% endfor %}
+    </fieldset>
+    <div class="campo{% if form.justificativa.errors %} com-erro{% endif %}" id="campo-justificativa" {% if not form.justificativa.errors %}hidden{% endif %}>
+      <label for="{{ form.justificativa.id_for_label }}">Justificativa do retorno *</label>
+      {{ form.justificativa }}
+      {% for e in form.justificativa.errors %}<span class="erro-campo">{{ e }}</span>{% endfor %}
+    </div>
+    <div class="campo{% if form.observacao.errors %} com-erro{% endif %}">
+      <label for="{{ form.observacao.id_for_label }}">Observação (opcional)</label>
+      {{ form.observacao }}
+      <div class="cartao-linha"><span class="dica">Esta observação será exibida ao morador. Não inclua informações internas da análise.</span><span class="contador" data-contador-de="{{ form.observacao.id_for_label }}">0 / 500</span></div>
+      {% for e in form.observacao.errors %}<span class="erro-campo">{{ e }}</span>{% endfor %}
+    </div>
+    <span class="dica">Responsável: {{ user.nome }} · data e hora registradas ao confirmar</span>
+    <div class="botoes">
+      <a class="btn btn-secundario" href="{% url 'ocorrencias:central_detalhe' ocorrencia.codigo %}">Cancelar</a>
+      <button class="btn btn-primario" type="submit">Confirmar atualização</button>
+    </div>
+  </form>
+  <aside class="painel">
+    <h2>Ordem dos status</h2>
+    <ol style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:8px;font-size:14px">
+      {% for op in opcoes %}<li>{{ op.estado.rotulo }}{% if op.atual %} <strong>(atual)</strong>{% endif %}</li>{% endfor %}
+    </ol>
+    <p class="muted" style="font-size:13px;line-height:1.5">Ao confirmar, o morador que registrou a ocorrência recebe uma notificação no aplicativo com o novo status.</p>
+  </aside>
+</div>
+{% endblock %}

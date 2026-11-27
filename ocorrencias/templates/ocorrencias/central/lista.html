@@ -1,0 +1,33 @@
+{% extends "base/central.html" %}
+{% load formatacao %}
+{% block title %}Ocorrências{% endblock %}
+{% block cabecalho %}{% include "parciais/cabecalho_central.html" with titulo="Ocorrências" subtitulo=pagina.paginator.count|stringformat:"d"|add:" ocorrências · da mais recente para a mais antiga" %}{% endblock %}
+{% block conteudo %}
+{% include "ocorrencias/central/_filtros.html" %}
+<div class="tabela-caixa">
+  <table class="tabela">
+    <thead><tr><th>Protocolo · tipo</th><th>Data e hora</th><th>Localização</th><th>Resumo</th><th>Morador</th><th>Risco</th><th>Status</th><th><span class="oculto-visual">Ações</span></th></tr></thead>
+    <tbody>
+    {% for o in pagina %}
+      <tr>
+        <td><span class="forte">{{ o.protocolo }}</span><br><span class="muted">{{ o.get_tipo_display }}</span></td>
+        <td>{{ o.registrada_em|date:"d/m/Y H:i" }}</td>
+        <td>{{ o.logradouro }}{% if o.numero %}, {{ o.numero }}{% endif %}</td>
+        <td class="resumo">{% if o.descricao %}{{ o.descricao|truncatechars:70 }}{% else %}<em>Detalhes eliminados</em>{% endif %}</td>
+        <td><div class="morador-celula"><span class="avatar avatar-p">{{ o.morador.nome|iniciais }}</span>{{ o.morador.nome }}</div></td>
+        <td>{% if o.analise %}<span class="chip {{ o.analise.risco|classe_risco }}">{{ o.analise.get_risco_display }}</span>{% else %}<span class="chip chip-neutro">Não classificada</span>{% endif %}</td>
+        <td><span class="chip {{ o.status|classe_status }}">{{ o.get_status_display }}</span></td>
+        <td><a class="acao" href="{% url 'ocorrencias:central_detalhe' o.codigo %}">Ver detalhes</a></td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="8" class="centro muted">Nenhuma ocorrência encontrada.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+<div class="rodape-tabela">
+  <span>{% if pagina.paginator.count %}Exibindo {{ pagina.start_index }}–{{ pagina.end_index }} de {{ pagina.paginator.count }}{% endif %}</span>
+  {% include "parciais/paginacao.html" %}
+  <span>Ocorrências sem classificação aparecem como “Não classificada” até a análise (RF008).</span>
+</div>
+{% endblock %}

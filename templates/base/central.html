@@ -1,0 +1,24 @@
+{% extends "base/base.html" %}
+{% load icones formatacao %}
+{% block body_class %}{% endblock %}
+{% block corpo %}
+<div class="app-central">
+  {% with aba=request.resolver_match.url_name %}
+  <nav class="menu-central" aria-label="Menu da central">
+    <div class="marca-central"><strong>Riscos de Bairro</strong><span>Central de Segurança</span></div>
+    <a href="{% url 'ocorrencias:central_lista' %}" {% if aba in 'central_lista central_detalhe analise status' %}aria-current="page"{% endif %}>{% icone "lista" 18 %}Ocorrências</a>
+    <a href="{% url 'ocorrencias:central_mapa' %}" {% if aba == 'central_mapa' %}aria-current="page"{% endif %}>{% icone "mapa" 18 %}Mapa de ocorrências</a>
+    <a href="{% url 'ocorrencias:historico' %}" {% if aba == 'historico' %}aria-current="page"{% endif %}>{% icone "relogio" 18 %}Histórico</a>
+    <a href="{% url 'ocorrencias:denuncias' %}" {% if aba == 'denuncias' or aba == 'denuncia_salvar' %}aria-current="page"{% endif %}>{% icone "escudo_alerta" 18 %}Denúncias falsas</a>
+    <a href="{% url 'notificacoes:alertas' %}" {% if aba == 'alertas' %}aria-current="page"{% endif %}>{% icone "sino" 18 %}Notificações e alertas</a>
+    <a href="{% url 'contas:usuarios' %}" {% if aba in 'usuarios usuario_novo usuario_detalhe usuario_editar senha_temporaria' %}aria-current="page"{% endif %}>{% icone "usuarios" 18 %}Usuários</a>
+    <form method="post" action="{% url 'contas:sair' %}">{% csrf_token %}<button type="submit">{% icone "sair" 18 %}Sair</button></form>
+  </nav>
+  {% endwith %}
+  <main class="principal" id="conteudo">
+    {% block cabecalho %}{% endblock %}
+    {% include "parciais/mensagens.html" %}
+    {% block conteudo %}{% endblock %}
+  </main>
+</div>
+{% endblock %}

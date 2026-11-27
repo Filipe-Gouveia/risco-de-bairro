@@ -1,0 +1,45 @@
+{% extends "base/morador.html" %}
+{% load icones formatacao %}
+{% block title %}Notificações{% endblock %}
+{% block topo %}
+<header style="display:flex;flex-direction:column;gap:12px;padding:20px 20px 14px;background:#fff;border-bottom:1px solid var(--borda-clara)">
+  <div class="cartao-linha"><h1 style="font-size:20px">Notificações</h1>
+    {% if total_nao_lidas %}<form method="post" action="{% url 'notificacoes:marcar_todas' %}">{% csrf_token %}<button class="btn-link" type="submit">Marcar todas como lidas</button></form>{% endif %}</div>
+  <nav class="abas" aria-label="Filtro de notificações">
+    <a href="{% url 'notificacoes:lista' %}" {% if not somente_nao_lidas %}aria-current="page"{% endif %}>Todas</a>
+    <a href="{% url 'notificacoes:lista' %}?filtro=nao_lidas" {% if somente_nao_lidas %}aria-current="page"{% endif %}>Não lidas ({{ total_nao_lidas }})</a>
+  </nav>
+</header>
+{% endblock %}
+{% block conteudo %}
+{% for n in pagina %}
+<article class="cartao {% if n.tipo == 'ALERTA' %}cartao-alerta{% endif %}" {% if not n.lida %}style="border-left:4px solid var(--azul)"{% endif %}>
+  <div class="cartao-linha">
+    {% if n.tipo == 'ALERTA' %}
+      <span class="titulo-alerta">{% icone "alerta" 16 %}Alerta · Risco {{ n.risco|rotulo|lower }}</span>
+    {% else %}
+      <strong style="font-size:13px">Atualização da sua ocorrência</strong>
+    {% endif %}
+    <span class="chip {% if n.lida %}chip-neutro{% else %}chip-nao-lida{% endif %}">{% if n.lida %}Lida{% else %}Não lida{% endif %}</span>
+  </div>
+  {% if n.tipo == 'STATUS' %}
+    <p style="font-size:14px;line-height:1.45">A ocorrência {{ n.ocorrencia.protocolo }} foi atualizada para <span class="chip {{ n.status_novo|classe_status }}">{{ n.status_novo|rotulo }}</span>.</p>
+  {% else %}
+    <p style="font-size:14px;line-height:1.45">{{ n.mensagem }}</p>
+    <span class="muted pequeno">Ocorrência relacionada: {{ n.ocorrencia.protocolo }} · {{ n.alerta.logradouro }}</span>
+  {% endif %}
+  <div class="cartao-linha">
+    <span class="muted pequeno">{{ n.enviada_em|date:"d/m/Y \à\s H:i" }}</span>
+    <form method="post" action="{% url 'notificacoes:marcar_lida' n.codigo %}" style="display:flex;gap:4px">
+      {% csrf_token %}
+      {% if somente_nao_lidas %}<input type="hidden" name="voltar" value="nao_lidas">{% endif %}
+      {% if n.tipo == 'STATUS' %}<button class="btn-link" type="submit" name="abrir" value="1">Ver ocorrência</button>
+      {% elif not n.lida %}<button class="btn-link" type="submit">Marcar como lida</button>{% endif %}
+    </form>
+  </div>
+</article>
+{% empty %}
+<div class="vazio">{% if somente_nao_lidas %}Nenhuma notificação não lida.{% else %}Você ainda não recebeu notificações.{% endif %}</div>
+{% endfor %}
+{% include "parciais/paginacao.html" %}
+{% endblock %}

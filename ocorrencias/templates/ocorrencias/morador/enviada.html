@@ -1,0 +1,23 @@
+{% extends "base/morador.html" %}
+{% load icones formatacao %}
+{% block title %}Ocorrência enviada{% endblock %}
+{% block celular_class %} branco{% endblock %}
+{% block navegacao %}{% endblock %}
+{% block conteudo %}
+<div style="display:flex;flex-direction:column;gap:20px;padding-top:28px">
+  <div class="sucesso-icone">{% icone "check" 36 %}</div>
+  <div class="centro" style="display:flex;flex-direction:column;gap:8px">
+    <h1 style="font-size:22px">Ocorrência enviada</h1>
+    <p class="muted" style="font-size:14px;line-height:1.5">A Central de Segurança recebeu o seu registro. Você será notificado a cada atualização de status.</p>
+  </div>
+  <div class="cartao" style="gap:12px">
+    <div class="par"><span>Protocolo</span><strong class="protocolo-grande" style="font-size:18px">{{ ocorrencia.protocolo }}</strong></div>
+    <div class="par"><span>Tipo</span><strong>{{ ocorrencia.get_tipo_display }}</strong></div>
+    <div class="par"><span>Data e hora</span><strong>{{ ocorrencia.registrada_em|date:"d/m/Y H:i" }}</strong></div>
+    <div class="par"><span>Status</span><span class="chip {{ ocorrencia.status|classe_status }}">{{ ocorrencia.get_status_display }}</span></div>
+  </div>
+  <a class="btn btn-primario btn-grande" href="{% url 'ocorrencias:detalhe' ocorrencia.codigo %}">Acompanhar ocorrência</a>
+  <a class="btn btn-secundario btn-grande" href="{% url 'ocorrencias:minhas' %}">Ir para minhas ocorrências</a>
+  <p class="centro muted pequeno">Em caso de emergência, ligue 190 (Polícia Militar), 192 (SAMU) ou 193 (Bombeiros).</p>
+</div>
+{% endblock %}

@@ -1,0 +1,7 @@
+{# Uso: {% include "parciais/campo.html" with campo=form.nome obrigatorio=True dica="..." %} #}
+<div class="campo{% if campo.errors %} com-erro{% endif %}{% if classe %} {{ classe }}{% endif %}">
+  <label for="{{ campo.id_for_label }}">{% if rotulo %}{{ rotulo }}{% else %}{{ campo.label }}{% endif %}{% if obrigatorio %} *{% endif %}</label>
+  {{ campo }}
+  {% if dica %}<span class="dica">{{ dica }}</span>{% endif %}
+  {% for e in campo.errors %}<span class="erro-campo">{{ e }}</span>{% endfor %}
+</div>

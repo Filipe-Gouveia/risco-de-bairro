@@ -1,0 +1,53 @@
+{% extends "base/central.html" %}
+{% load icones formatacao static %}
+{% block title %}Notificações e alertas{% endblock %}
+{% block cabecalho %}{% include "parciais/cabecalho_central.html" with titulo="Notificações e alertas" subtitulo="Emita alertas para os moradores próximos e acompanhe os envios" %}{% endblock %}
+{% block conteudo %}
+<div class="grade-form" style="grid-template-columns:minmax(0,1fr) 380px">
+  <form method="post" class="painel form" novalidate>
+    {% csrf_token %}
+    <h2>Emitir alerta</h2>
+    {% include "parciais/erros_form.html" %}
+    <div class="campo{% if form.ocorrencia.errors %} com-erro{% endif %}">
+      <label for="{{ form.ocorrencia.id_for_label }}">Ocorrência relacionada *</label>
+      {{ form.ocorrencia }}
+      <span class="dica">Somente ocorrências já classificadas na análise (RF008).</span>
+      {% for e in form.ocorrencia.errors %}<span class="erro-campo">{{ e }}</span>{% endfor %}
+    </div>
+    {% if erro_previa %}<div class="aviso aviso-erro">{% icone "erro" 18 %}<span>{{ erro_previa }}</span></div>{% endif %}
+    {% if previa %}
+    <div class="par" style="justify-content:flex-start;gap:8px"><span>Nível de risco (RF008):</span><span class="chip {{ previa.ocorrencia.analise.risco|classe_risco }}">{{ previa.ocorrencia.analise.get_risco_display }}</span></div>
+    {% endif %}
+    <div class="campo{% if form.mensagem.errors %} com-erro{% endif %}">
+      <label for="{{ form.mensagem.id_for_label }}">Mensagem *</label>
+      {{ form.mensagem }}
+      <div class="cartao-linha"><span class="dica">Não inclua nome, número da casa ou outro dado que identifique quem registrou. Informe apenas a rua.</span><span class="contador" data-contador-de="{{ form.mensagem.id_for_label }}">0 / 280</span></div>
+      {% for e in form.mensagem.errors %}<span class="erro-campo">{{ e }}</span>{% endfor %}
+    </div>
+    <div class="nota-interna">
+      <strong>Destinatários</strong>
+      {% if previa %}
+        {% if previa.criterio == 'RAIO' %}<span>Moradores com residência em um raio de até 500 m do local · <strong>{{ previa.total }} morador{{ previa.total|pluralize:"es" }}</strong></span>
+        {% else %}<span>Ocorrência sem coordenadas: todos os moradores do bairro {{ previa.ocorrencia.bairro }} · <strong>{{ previa.total }} morador{{ previa.total|pluralize:"es" }}</strong></span>{% endif %}
+      {% else %}<span>Selecione a ocorrência para ver a quantidade de destinatários.</span>{% endif %}
+      <span class="muted">Se a ocorrência não tiver coordenadas, o alerta vai para todos os moradores do mesmo bairro.</span>
+    </div>
+    <span class="dica">Canal: notificação no aplicativo</span>
+    <div class="botoes"><button class="btn btn-primario" type="submit">Enviar alerta</button></div>
+  </form>
+  <aside class="painel">
+    <h2>Envios recentes</h2>
+    <div class="lista-envios">
+      {% for e in envios %}
+      <div class="envio">
+        <div class="cartao-linha"><strong>{% if e.tipo == 'alerta' %}Alerta{% else %}Atualização de status{% endif %} · {{ e.protocolo }}</strong>
+          {% if e.tipo == 'alerta' %}<span class="chip {{ e.risco|classe_risco }}">{{ e.risco|rotulo }}</span>{% else %}<span class="chip chip-neutro">Automática</span>{% endif %}</div>
+        <span class="muted">{{ e.data|date:"d/m/Y H:i" }} · {{ e.total }} morador{{ e.total|pluralize:"es" }} · {% if e.tipo == 'alerta' %}{{ e.lidas }} lida{{ e.lidas|pluralize }}{% else %}{% if e.lidas %}lida{% else %}não lida{% endif %}{% endif %}</span>
+      </div>
+      {% empty %}<span class="muted pequeno">Nenhum envio recente.</span>{% endfor %}
+    </div>
+    <span class="dica">Notificações e alertas enviados não podem ser alterados. Para corrigir uma informação, emita um novo alerta.</span>
+  </aside>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/alertas.js' %}" defer></script>{% endblock %}

@@ -1,0 +1,8 @@
+{% load formatacao %}
+<div class="cabecalho">
+  <div style="display:flex;flex-direction:column;gap:4px">
+    <h1>{{ titulo }}</h1>
+    {% if subtitulo %}<span class="sub">{{ subtitulo }}</span>{% endif %}
+  </div>
+  <div class="quem"><span class="avatar avatar-m">{{ user.nome|iniciais }}</span><span>{{ user.nome }} · Central de Segurança</span></div>
+</div>

@@ -1,0 +1,70 @@
+{% extends "base/morador.html" %}
+{% load icones static %}
+{% block title %}Registrar ocorrência{% endblock %}
+{% block head_extra %}{% include "base/leaflet.html" %}{% endblock %}
+{% block topo %}
+<header class="topo-titulo">
+  <a class="botao-voltar" href="{% url 'ocorrencias:inicio' %}" aria-label="Voltar">{% icone "voltar" 22 %}</a>
+  <h1>Registrar ocorrência</h1>
+</header>
+{% endblock %}
+{% block navegacao %}{% endblock %}
+{% block conteudo %}
+<div class="aviso aviso-info">{% icone "info" 18 %}<span>Campos com * são obrigatórios. A data, a hora e o protocolo são gerados pelo sistema no envio.</span></div>
+<form method="post" enctype="multipart/form-data" class="form" novalidate id="form-ocorrencia">
+  {% csrf_token %}
+  {% include "parciais/erros_form.html" %}
+  {% include "parciais/campo.html" with campo=form.tipo rotulo="Tipo de ocorrência" obrigatorio=True %}
+
+  <div class="campo">
+    <span class="rotulo">Localização *</span>
+    <div class="mapa-caixa" id="mapa-registro">
+      <div class="mapa-indisponivel">Mapa indisponível no momento. Informe o local em texto, em “Informar outro local”.</div>
+    </div>
+    <div class="linha">
+      <button type="button" class="btn btn-secundario" id="usar-localizacao">{% icone "alvo" 18 %}Usar minha localização</button>
+      <button type="button" class="btn btn-secundario" id="outro-local">Informar outro local</button>
+    </div>
+    {{ form.origem_local }}{{ form.latitude }}{{ form.longitude }}
+    <div class="local-texto" id="local-residencia" {% if form.origem_local.value != 'RESIDENCIA' %}hidden{% endif %}>
+      <strong>{{ user.logradouro }}, {{ user.numero }}</strong>
+      <span>{{ user.bairro }} · endereço cadastrado</span>
+    </div>
+    <div class="form" id="local-outro" style="gap:10px" {% if form.origem_local.value == 'RESIDENCIA' %}hidden{% endif %}>
+      <span class="dica" id="dica-outro-local">Informe onde ocorreu a situação para que a Central identifique o local.</span>
+      {% include "parciais/campo.html" with campo=form.logradouro rotulo="Logradouro" obrigatorio=True %}
+      <div class="linha">
+        {% include "parciais/campo.html" with campo=form.numero rotulo="Número" classe="estreito" %}
+        {% include "parciais/campo.html" with campo=form.bairro rotulo="Bairro" obrigatorio=True %}
+      </div>
+      {% include "parciais/campo.html" with campo=form.ponto_referencia rotulo="Ponto de referência" %}
+    </div>
+    <span class="dica" id="dica-mapa">O marcador começa no seu endereço cadastrado. Arraste-o para ajustar o local.</span>
+    {% for e in form.origem_local.errors %}<span class="erro-campo">{{ e }}</span>{% endfor %}
+  </div>
+
+  <div class="campo{% if form.descricao.errors %} com-erro{% endif %}">
+    <label for="{{ form.descricao.id_for_label }}">Descrição *</label>
+    {{ form.descricao }}
+    <span class="contador" data-contador-de="{{ form.descricao.id_for_label }}">0 / 1.000 caracteres</span>
+    {% for e in form.descricao.errors %}<span class="erro-campo">{{ e }}</span>{% endfor %}
+  </div>
+
+  <div class="campo{% if form.evidencias.errors %} com-erro{% endif %}">
+    <span class="rotulo">Evidências (opcional)</span>
+    <label class="upload" for="{{ form.evidencias.id_for_label }}">
+      <strong>{% icone "enviar" 20 %}Adicionar arquivos</strong>
+      <span class="dica">JPG, PNG ou PDF até 15 MB · MP4 até 45 MB</span>
+      {{ form.evidencias }}
+    </label>
+    <div class="arquivos" id="lista-arquivos" aria-live="polite"></div>
+    <span class="dica" id="total-arquivos">0 de 5 arquivos</span>
+    {% for e in form.evidencias.errors %}<span class="erro-campo">{{ e }}</span>{% endfor %}
+  </div>
+
+  <div class="aviso aviso-emergencia" role="note">{% icone "alerta" 18 %}<span>Este sistema não substitui os serviços públicos de emergência. Em caso de emergência, ligue para a Polícia Militar (190), o SAMU (192) ou o Corpo de Bombeiros (193).</span></div>
+  <button type="submit" class="btn btn-primario btn-grande">Enviar ocorrência</button>
+</form>
+{{ mapa|json_script:"dados-mapa" }}
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/registrar.js' %}" defer></script>{% endblock %}

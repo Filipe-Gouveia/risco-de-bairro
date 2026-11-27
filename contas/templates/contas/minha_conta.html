@@ -1,0 +1,50 @@
+{% extends "base/morador.html" %}
+{% load icones formatacao %}
+{% block title %}Minha conta{% endblock %}
+{% block topo %}
+<header class="topo-titulo">
+  <h1>Minha conta</h1>
+  <form method="post" action="{% url 'contas:sair' %}">{% csrf_token %}
+    <button type="submit" class="btn btn-secundario" style="min-height:40px">{% icone "sair" 18 %}Sair</button>
+  </form>
+</header>
+{% endblock %}
+{% block conteudo %}
+<form method="post" enctype="multipart/form-data" class="form" novalidate>
+  {% csrf_token %}
+  {% include "parciais/erros_form.html" %}
+  <div class="cartao" style="flex-direction:row;align-items:center;gap:14px">
+    <span class="avatar avatar-g">{% if user.foto %}<img src="{% url 'contas:foto' user.codigo %}" alt="Sua foto de perfil">{% else %}{{ user.nome|iniciais }}{% endif %}</span>
+    <div style="display:flex;flex-direction:column;gap:6px;min-width:0">
+      <strong>{{ user.nome }}</strong>
+      <label class="btn btn-secundario" for="{{ form.foto.id_for_label }}" style="min-height:36px;font-size:13px">
+        {% icone "camera" 16 %}<span data-nome-arquivo="{{ form.foto.id_for_label }}">Trocar foto</span>
+      </label>
+      <input type="file" name="foto" id="{{ form.foto.id_for_label }}" accept="image/jpeg,image/png" class="oculto-visual">
+      {% for e in form.foto.errors %}<span class="erro-campo">{{ e }}</span>{% endfor %}
+    </div>
+  </div>
+  {% include "parciais/campo.html" with campo=form.nome rotulo="Nome completo" %}
+  <div class="campo">
+    <label for="cpf-exibicao">CPF</label>
+    <input id="cpf-exibicao" type="text" value="{{ user.cpf|cpf }}" readonly>
+  </div>
+  {% include "contas/_endereco.html" %}
+  {% include "parciais/campo.html" with campo=form.telefone rotulo="Telefone" %}
+  {% include "parciais/campo.html" with campo=form.email rotulo="E-mail" %}
+  <div class="linha">
+    <div class="campo"><label for="nasc-exibicao">Data de nascimento</label><input id="nasc-exibicao" type="text" value="{{ user.data_nascimento|date:'d/m/Y' }}" readonly></div>
+    <div class="campo"><label for="sexo-exibicao">Sexo</label><input id="sexo-exibicao" type="text" value="{{ user.get_sexo_display }}" readonly></div>
+  </div>
+  <div class="aviso aviso-neutro">{% icone "info" 18 %}<span>CPF, data de nascimento e sexo não podem ser alterados aqui. Para corrigir, entre em contato por telefone com a Central de Segurança.</span></div>
+  <fieldset class="form" style="border:1px solid var(--borda-clara);border-radius:14px;padding:14px;margin:0;background:var(--branco);gap:12px">
+    <legend class="rotulo" style="padding:0 6px">Alterar senha (opcional)</legend>
+    {% include "parciais/campo_senha.html" with campo=form.senha_atual rotulo="Senha atual" %}
+    {% include "parciais/campo_senha.html" with campo=form.nova_senha rotulo="Nova senha" dica="Mínimo de 8 caracteres, com letras e números." %}
+    {% include "parciais/campo_senha.html" with campo=form.confirmar_nova_senha rotulo="Confirmar nova senha" %}
+  </fieldset>
+  <button type="submit" class="btn btn-primario btn-grande">Salvar alterações</button>
+  <p class="centro pequeno"><a href="{% url 'contas:privacidade' %}">Política de Privacidade</a></p>
+</form>
+{% endblock %}
+{% block scripts %}{% load static %}<script src="{% static 'js/viacep.js' %}" defer></script>{% endblock %}

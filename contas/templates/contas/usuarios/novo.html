@@ -1,0 +1,28 @@
+{% extends "base/central.html" %}
+{% load icones %}
+{% block title %}Novo usuário da Central{% endblock %}
+{% block cabecalho %}
+<a class="voltar-link" href="{% url 'contas:usuarios' %}">{% icone "voltar" 16 %}Voltar para usuários</a>
+<div class="cabecalho"><div style="display:flex;flex-direction:column;gap:4px"><h1>Novo usuário da Central</h1><span class="sub">A conta será criada com o perfil Central de Segurança</span></div></div>
+{% endblock %}
+{% block conteudo %}
+<div class="grade-form">
+  <form method="post" class="painel form" novalidate>
+    {% csrf_token %}
+    {% include "parciais/erros_form.html" %}
+    {% include "parciais/campo.html" with campo=form.nome rotulo="Nome completo" obrigatorio=True %}
+    <div class="linha">
+      {% include "parciais/campo.html" with campo=form.cpf rotulo="CPF" obrigatorio=True %}
+      {% include "parciais/campo.html" with campo=form.telefone rotulo="Telefone" obrigatorio=True %}
+    </div>
+    {% include "parciais/campo.html" with campo=form.email rotulo="E-mail" obrigatorio=True %}
+    <div class="par" style="justify-content:flex-start"><span>Perfil de acesso:</span><strong>Central de Segurança</strong></div>
+    <div class="aviso aviso-neutro">{% icone "info" 18 %}<span>Contas da Central não pedem foto, endereço, data de nascimento nem sexo. CPF e e-mail não podem estar em uso por outra conta.</span></div>
+    <div class="botoes"><a class="btn btn-secundario" href="{% url 'contas:usuarios' %}">Cancelar</a><button class="btn btn-primario" type="submit">Criar conta</button></div>
+  </form>
+  <aside class="painel">
+    <h2>Após criar a conta</h2>
+    <p class="muted" style="font-size:13px">O sistema gera uma senha temporária, exibida uma única vez. Entregue-a pessoalmente ao novo usuário; a troca será obrigatória no primeiro acesso.</p>
+  </aside>
+</div>
+{% endblock %}

@@ -1,0 +1,42 @@
+{% extends "base/central.html" %}
+{% load icones formatacao %}
+{% block title %}{{ usuario.nome }}{% endblock %}
+{% block cabecalho %}
+<a class="voltar-link" href="{% url 'contas:usuarios' %}">{% icone "voltar" 16 %}Voltar para usuários</a>
+<div class="cabecalho">
+  <div style="display:flex;align-items:center;gap:14px">
+    <span class="avatar avatar-g">{% if usuario.foto %}<img src="{% url 'contas:foto' usuario.codigo %}" alt="Foto de {{ usuario.nome }}">{% else %}{{ usuario.nome|iniciais }}{% endif %}</span>
+    <div style="display:flex;flex-direction:column;gap:4px"><h1>{{ usuario.nome }}</h1>
+      <span class="sub">{{ usuario.get_perfil_display }} · <span class="chip {% if usuario.is_active %}chip-ativa{% else %}chip-inativa{% endif %}">{% if usuario.is_active %}Ativa{% else %}Inativa{% endif %}</span></span></div>
+  </div>
+  <a class="btn btn-primario" href="{% url 'contas:usuario_editar' usuario.codigo %}">Editar</a>
+</div>
+{% endblock %}
+{% block conteudo %}
+<div class="grade-detalhe">
+  <section class="painel">
+    <h2>Dados de identificação</h2>
+    <div class="grade-dados">
+      <div class="dado"><span>CPF</span><strong>{{ usuario.cpf|cpf }}</strong></div>
+      <div class="dado"><span>E-mail</span><strong>{{ usuario.email }}</strong></div>
+      <div class="dado"><span>Telefone</span><strong>{{ usuario.telefone|telefone }}</strong></div>
+      {% if usuario.eh_morador %}
+      <div class="dado"><span>Data de nascimento</span><strong>{{ usuario.data_nascimento|date:"d/m/Y" }}</strong></div>
+      <div class="dado"><span>Sexo</span><strong>{{ usuario.get_sexo_display }}</strong></div>
+      <div class="dado"><span>Endereço</span><strong>{{ usuario.logradouro }}, {{ usuario.numero }}{% if usuario.complemento %} – {{ usuario.complemento }}{% endif %} · {{ usuario.bairro }} · {{ usuario.cidade }}/{{ usuario.uf }} · CEP {{ usuario.cep|cep }}</strong></div>
+      {% endif %}
+      <div class="dado"><span>Conta criada em</span><strong>{{ usuario.criado_em|date:"d/m/Y H:i" }}</strong></div>
+    </div>
+  </section>
+  <section class="painel">
+    <h2>Histórico da conta</h2>
+    <ul class="linha-tempo">
+      {% for h in historico %}
+      <li><strong style="font-size:13px">{{ h.get_operacao_display }}{% if h.campo %} · {{ h.campo }}{% endif %}</strong>
+        {% if h.campo != 'senha' and h.valor_anterior or h.campo != 'senha' and h.valor_novo %}<span class="muted pequeno">{% if h.valor_anterior %}{{ h.valor_anterior }} → {% endif %}{{ h.valor_novo }}</span>{% endif %}
+        <span class="muted pequeno">{{ h.criado_em|date:"d/m/Y H:i" }} · por {{ h.responsavel.nome }}</span></li>
+      {% empty %}<li class="muted">Sem registros.</li>{% endfor %}
+    </ul>
+  </section>
+</div>
+{% endblock %}

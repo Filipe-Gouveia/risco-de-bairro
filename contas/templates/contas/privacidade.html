@@ -1,0 +1,34 @@
+{% extends "base/base.html" %}
+{% block title %}Política de Privacidade{% endblock %}
+{% block corpo %}
+<main class="principal" style="max-width:760px;margin:0 auto;background:var(--branco);min-height:100vh;line-height:1.6">
+  <a class="voltar-link" href="{% url 'raiz' %}">‹ Voltar</a>
+  <h1>Política de Privacidade</h1>
+  <p class="muted">Riscos de Bairro · comunicação entre moradores e a Central de Segurança. Documento exigido pelo RNF006.</p>
+
+  <h2>Quais dados coletamos e por quê</h2>
+  <ul>
+    <li><strong>Nome, CPF, e-mail e telefone:</strong> identificar a conta, evitar cadastros duplicados e permitir que a Central entre em contato para validar as ocorrências.</li>
+    <li><strong>Endereço:</strong> identificar a residência no bairro ou condomínio atendido. O endereço é convertido em coordenadas, usadas somente no servidor para enviar alertas aos moradores em um raio de 500 m.</li>
+    <li><strong>Data de nascimento:</strong> verificar a idade mínima de 18 anos para o cadastro.</li>
+    <li><strong>Sexo:</strong> dado solicitado pelo cliente para identificação do morador pela Central; é possível escolher “Prefiro não informar”.</li>
+    <li><strong>Foto de perfil:</strong> permitir que a Central reconheça o morador no atendimento. Os metadados da imagem, como a localização GPS, são removidos.</li>
+    <li><strong>Localização do dispositivo:</strong> usada apenas no momento do registro de uma ocorrência e somente com a sua permissão. Não é coletada de forma contínua.</li>
+    <li><strong>Ocorrências e evidências:</strong> encaminhar a situação à Central de Segurança e acompanhar o atendimento.</li>
+  </ul>
+
+  <h2>Quem acessa</h2>
+  <p>Você vê os seus dados e as suas ocorrências. Os usuários da Central de Segurança veem os dados necessários ao atendimento (nome, endereço, telefone e foto de quem registrou). Os alertas enviados a outros moradores mostram só o nome da rua, e o mapa dos moradores mostra apenas a concentração de ocorrências por região.</p>
+
+  <h2>Por quanto tempo guardamos</h2>
+  <ul>
+    <li>Dados completos das ocorrências (descrição, evidências, classificação, status e histórico): até 3 meses após o registro.</li>
+    <li>Registro resumido da ocorrência (protocolo, data, morador, local e tipo) e análises de possíveis denúncias falsas: até 5 anos.</li>
+    <li>Dados da conta: enquanto a conta existir, inclusive se estiver inativa.</li>
+    <li>Notificações: 1 semana. Registros de auditoria: 6 meses. Cópias de segurança: 1 mês.</li>
+  </ul>
+
+  <h2>Seus direitos e contato</h2>
+  <p>Você pode consultar e atualizar seus dados em “Minha conta”. CPF, data de nascimento e sexo são corrigidos pela Central de Segurança, mediante pedido por telefone. A inativação de uma conta não apaga os dados, que ficam guardados para permitir a reativação.</p>
+</main>
+{% endblock %}

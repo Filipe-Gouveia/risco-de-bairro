@@ -1,0 +1,18 @@
+{% load icones %}
+<fieldset class="form" style="border:none;padding:0;margin:0;gap:10px">
+  <legend class="rotulo" style="padding:0;margin-bottom:8px">Endereço *</legend>
+  <div class="linha" style="align-items:flex-end">
+    {% include "parciais/campo.html" with campo=form.cep rotulo="CEP" %}
+    <span class="dica" data-cep-situacao aria-live="polite" style="padding-bottom:8px"></span>
+  </div>
+  {% include "parciais/campo.html" with campo=form.logradouro rotulo="Logradouro" %}
+  <div class="linha">
+    {% include "parciais/campo.html" with campo=form.numero rotulo="Número" classe="estreito" %}
+    {% include "parciais/campo.html" with campo=form.complemento rotulo="Complemento" %}
+  </div>
+  {% include "parciais/campo.html" with campo=form.bairro rotulo="Bairro" %}
+  <div class="linha">
+    {% include "parciais/campo.html" with campo=form.cidade rotulo="Cidade" %}
+    {% include "parciais/campo.html" with campo=form.uf rotulo="Estado" classe="estreito" %}
+  </div>
+</fieldset>

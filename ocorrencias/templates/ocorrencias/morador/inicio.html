@@ -1,0 +1,46 @@
+{% extends "base/morador.html" %}
+{% load icones formatacao %}
+{% block title %}Início{% endblock %}
+{% block topo %}
+<header class="topo">
+  <div style="display:flex;flex-direction:column;gap:2px">
+    <h1>Olá, {{ user.nome|primeiro_nome }}</h1>
+    <span class="muted" style="font-size:13px">{{ user.bairro }} · Riscos de Bairro</span>
+  </div>
+  <a class="avatar" href="{% url 'contas:minha_conta' %}" aria-label="Minha conta">{% if user.foto %}<img src="{% url 'contas:foto' user.codigo %}" alt="">{% else %}{{ user.nome|iniciais }}{% endif %}</a>
+</header>
+{% endblock %}
+{% block conteudo %}
+<section class="destaque">
+  <h2>Viu algo suspeito ou uma situação de risco?</h2>
+  <span>Registre a ocorrência e a Central de Segurança será avisada na hora.</span>
+  <a href="{% url 'ocorrencias:registrar' %}">{% icone "mais" 20 %}Registrar ocorrência</a>
+</section>
+{% include "ocorrencias/morador/_emergencia.html" %}
+<section style="display:flex;flex-direction:column;gap:10px">
+  <div class="secao-titulo"><h2>Alertas do bairro</h2><a href="{% url 'notificacoes:lista' %}?filtro=nao_lidas">{% if total_nao_lidas %}{{ total_nao_lidas }} não lida{{ total_nao_lidas|pluralize }}{% else %}Ver notificações{% endif %}</a></div>
+  {% for n in alertas %}
+  <a class="cartao cartao-alerta" href="{% url 'notificacoes:lista' %}">
+    <span class="titulo-alerta">{% icone "alerta" 16 %}Alerta · Risco {{ n.get_risco_display|lower }} · {{ n.enviada_em|date:"d/m \à\s H:i" }}</span>
+    <span style="font-size:15px;line-height:1.45">{{ n.mensagem }}</span>
+  </a>
+  {% empty %}
+  <div class="vazio">Nenhum alerta recente no seu bairro.</div>
+  {% endfor %}
+</section>
+<section style="display:flex;flex-direction:column;gap:10px">
+  <div class="secao-titulo"><h2>Minhas ocorrências</h2><a href="{% url 'ocorrencias:minhas' %}">Ver todas</a></div>
+  {% for o in recentes %}
+  <a class="cartao cartao-linha" href="{% url 'ocorrencias:detalhe' o.codigo %}">
+    <div style="display:flex;flex-direction:column;gap:3px"><strong style="font-size:14px">{{ o.protocolo }}</strong><span class="muted" style="font-size:13px">{{ o.get_tipo_display }} · {{ o.registrada_em|date:"d/m H:i" }}</span></div>
+    <span class="chip {{ o.status|classe_status }}">{{ o.get_status_display }}</span>
+  </a>
+  {% empty %}
+  <div class="vazio">Você ainda não registrou ocorrências.</div>
+  {% endfor %}
+</section>
+<a class="mapa-atalho" href="{% url 'ocorrencias:mapa' %}">
+  <span class="rua-h" aria-hidden="true"></span><span class="rua-v" aria-hidden="true"></span><span class="calor" aria-hidden="true"></span>
+  <span class="rotulo-mapa">{% icone "mapa" 18 %}Ver mapa de ocorrências do bairro</span>
+</a>
+{% endblock %}

@@ -1,0 +1,5 @@
+{% load icones %}{% if form.non_field_errors %}
+<div class="aviso aviso-erro" role="alert">{% icone "erro" 18 %}<span>{% for e in form.non_field_errors %}{{ e }}{% if not forloop.last %} {% endif %}{% endfor %}</span></div>
+{% elif form.errors %}
+<div class="aviso aviso-erro" role="alert">{% icone "erro" 18 %}<span>Corrija os campos indicados abaixo.</span></div>
+{% endif %}

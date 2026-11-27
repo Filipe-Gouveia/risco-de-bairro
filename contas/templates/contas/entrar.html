@@ -1,0 +1,29 @@
+{% extends "base/base.html" %}
+{% load icones %}
+{% block title %}Entrar{% endblock %}
+{% block body_class %}app-morador{% endblock %}
+{% block corpo %}
+<div class="celular branco">
+<main class="acesso">
+  <div class="marca">
+    <div class="logo">{% icone "escudo" 34 %}</div>
+    <h1>Riscos de Bairro</h1>
+    <span>Comunicação entre moradores e a Central de Segurança</span>
+  </div>
+  <form method="post" class="form" novalidate>
+    {% csrf_token %}
+    {% include "parciais/mensagens.html" %}
+    {% include "parciais/erros_form.html" %}
+    <input type="hidden" name="next" value="{{ next }}">
+    <div class="campo">
+      <label for="{{ form.identificador.id_for_label }}">CPF ou e-mail</label>
+      {{ form.identificador }}
+    </div>
+    {% include "parciais/campo_senha.html" with campo=form.senha %}
+    <button type="submit" class="btn btn-primario btn-grande">Entrar</button>
+  </form>
+  <p class="rodape-acesso">Ainda não tem conta? <a href="{% url 'contas:cadastro' %}">Criar conta</a></p>
+  <p class="rodape-acesso pequeno"><a href="{% url 'contas:entrar_central' %}">Acesso da Central de Segurança</a> · <a href="{% url 'contas:privacidade' %}">Política de Privacidade</a></p>
+</main>
+</div>
+{% endblock %}

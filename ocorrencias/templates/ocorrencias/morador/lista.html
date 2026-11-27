@@ -1,0 +1,45 @@
+{% extends "base/morador.html" %}
+{% load icones formatacao %}
+{% block title %}Minhas ocorrências{% endblock %}
+{% block topo %}
+<header style="display:flex;flex-direction:column;gap:12px;padding:20px 20px 14px;background:#fff;border-bottom:1px solid var(--borda-clara)">
+  <div class="cartao-linha"><h1 style="font-size:20px">Minhas ocorrências</h1>
+    <a class="btn btn-primario" href="{% url 'ocorrencias:registrar' %}" style="min-height:40px;font-size:13px">{% icone "mais" 16 %}Nova</a></div>
+  <form method="get" class="form" style="gap:10px">
+    <label for="{{ filtro.protocolo.id_for_label }}" class="oculto-visual">Pesquisar por protocolo</label>
+    <div class="busca">{% icone "busca" 18 %}<input type="search" name="protocolo" id="{{ filtro.protocolo.id_for_label }}" value="{{ filtro.protocolo.value|default:'' }}" placeholder="Pesquisar por protocolo"></div>
+    <div class="filtros-pilula">
+      <label class="oculto-visual" for="f-tipo">Tipo</label>
+      <select name="tipo" id="f-tipo" class="{% if filtro.tipo.value %}ativo{% endif %}" data-enviar-ao-mudar>
+        <option value="">Tipo ▾</option>{% for v, r in filtro.fields.tipo.choices %}{% if v %}<option value="{{ v }}" {% if filtro.tipo.value == v %}selected{% endif %}>{{ r }}</option>{% endif %}{% endfor %}
+      </select>
+      <label class="oculto-visual" for="f-status">Status</label>
+      <select name="status" id="f-status" class="{% if filtro.status.value %}ativo{% endif %}" data-enviar-ao-mudar>
+        <option value="">Status: todos ▾</option>{% for v, r in filtro.fields.status.choices %}{% if v %}<option value="{{ v }}" {% if filtro.status.value == v %}selected{% endif %}>{{ r }}</option>{% endif %}{% endfor %}
+      </select>
+      <label class="oculto-visual" for="f-de">Data inicial</label>
+      <input type="date" name="data_inicial" id="f-de" value="{{ filtro.data_inicial.value|default:'' }}" class="{% if filtro.data_inicial.value %}ativo{% endif %}" title="Período: data inicial" data-enviar-ao-mudar>
+      <label class="oculto-visual" for="f-ate">Data final</label>
+      <input type="date" name="data_final" id="f-ate" value="{{ filtro.data_final.value|default:'' }}" class="{% if filtro.data_final.value %}ativo{% endif %}" title="Período: data final" data-enviar-ao-mudar>
+    </div>
+    {% for e in filtro.data_final.errors %}<span class="erro-campo">{{ e }}</span>{% endfor %}
+    {% if request.GET %}<a class="btn-link" href="{% url 'ocorrencias:minhas' %}" style="align-self:flex-start">Limpar filtros</a>{% endif %}
+    <button type="submit" class="oculto-visual">Pesquisar</button>
+  </form>
+</header>
+{% endblock %}
+{% block conteudo %}
+{% for o in pagina %}
+<a class="cartao" href="{% url 'ocorrencias:detalhe' o.codigo %}" style="flex-direction:row;align-items:center;gap:12px">
+  <div style="flex:1;display:flex;flex-direction:column;gap:6px">
+    <div class="cartao-linha"><span style="font-size:15px;font-weight:700">{{ o.protocolo }}</span><span class="chip {{ o.status|classe_status }}">{{ o.get_status_display }}</span></div>
+    <span style="font-size:14px;color:var(--texto-2)">{{ o.get_tipo_display }}</span>
+    <span class="muted pequeno">{{ o.registrada_em|date:"d/m/Y \à\s H:i" }}</span>
+  </div>
+  {% icone "avancar" 20 %}
+</a>
+{% empty %}
+<div class="vazio">Nenhuma ocorrência encontrada.</div>
+{% endfor %}
+{% include "parciais/paginacao.html" %}
+{% endblock %}

@@ -1,0 +1,57 @@
+{% extends "base/morador.html" %}
+{% load icones formatacao %}
+{% block title %}{{ ocorrencia.protocolo }}{% endblock %}
+{% block head_extra %}{% if mapa %}{% include "base/leaflet.html" %}{% endif %}{% endblock %}
+{% block topo %}
+<header class="topo-titulo">
+  <a class="botao-voltar" href="{% url 'ocorrencias:minhas' %}" aria-label="Voltar">{% icone "voltar" 22 %}</a>
+  <h1>Detalhes da ocorrência</h1>
+</header>
+{% endblock %}
+{% block conteudo %}
+<section class="cartao" style="gap:6px">
+  <div class="cartao-linha"><span class="protocolo-grande" style="font-size:19px">{{ ocorrencia.protocolo }}</span><span class="chip {{ ocorrencia.status|classe_status }}">{{ ocorrencia.get_status_display }}</span></div>
+  <span style="font-size:14px">{{ ocorrencia.get_tipo_display }} · registrada em {{ ocorrencia.registrada_em|date:"d/m/Y \à\s H:i" }}</span>
+  <span class="muted pequeno">Última atualização: {{ ocorrencia.status_atualizado_em|date:"d/m/Y \à\s H:i" }}</span>
+</section>
+<section class="cartao">
+  <h2 class="rotulo">Localização</h2>
+  {% if mapa %}<div class="mapa-caixa" id="mapa-detalhe" style="height:150px"><div class="mapa-indisponivel">Mapa indisponível no momento.</div></div>{{ mapa|json_script:"dados-mapa" }}{% endif %}
+  <span style="font-size:14px">{{ ocorrencia.endereco_texto }}{% if ocorrencia.ponto_referencia %} · Ponto de referência: {{ ocorrencia.ponto_referencia }}{% endif %}</span>
+</section>
+{% if ocorrencia.detalhes_eliminados %}
+<div class="aviso aviso-neutro">{% icone "info" 18 %}<span>Os detalhes desta ocorrência foram eliminados após 3 meses, conforme a política de retenção.</span></div>
+{% else %}
+<section class="cartao">
+  <h2 class="rotulo">Descrição</h2>
+  <p style="font-size:14px;line-height:1.5">{{ ocorrencia.descricao|linebreaksbr }}</p>
+</section>
+{% if ocorrencia.evidencias.all %}
+<section class="cartao">
+  <h2 class="rotulo">Evidências</h2>
+  <div class="arquivos">
+  {% for e in ocorrencia.evidencias.all %}
+    <a class="arquivo" href="{% url 'ocorrencias:evidencia' ocorrencia.codigo e.codigo %}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit">
+      <span class="ico">{% if e.categoria == 'VIDEO' %}{% icone "video" 18 %}{% elif e.categoria == 'PDF' %}{% icone "documento" 18 %}{% else %}{% icone "imagem" 18 %}{% endif %}</span>
+      <span class="nome">{{ e.nome_original }}<span>{{ e.tamanho_bytes|tamanho_arquivo }}</span></span>
+    </a>
+  {% endfor %}
+  </div>
+</section>
+{% endif %}
+{% endif %}
+<section class="cartao">
+  <h2 class="rotulo">Histórico de atualizações</h2>
+  <ul class="linha-tempo">
+    {% for h in historico %}
+    <li>
+      <div class="cartao-linha" style="justify-content:flex-start"><span class="chip {{ h.valor_novo|classe_status }}">{{ h.valor_novo|rotulo_status }}</span></div>
+      <span class="muted pequeno">{{ h.criado_em|date:"d/m/Y \à\s H:i" }}</span>
+      {% if h.observacao %}<span style="font-size:13px;line-height:1.45">{{ h.observacao }}</span>{% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+<a class="btn btn-secundario btn-grande" href="{% url 'ocorrencias:minhas' %}">Voltar</a>
+{% endblock %}
+{% block scripts %}{% if mapa %}{% load static %}<script src="{% static 'js/mapa_ponto.js' %}" defer></script>{% endif %}{% endblock %}

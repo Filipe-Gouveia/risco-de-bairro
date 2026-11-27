@@ -1,0 +1,13 @@
+{% extends "base/central.html" %}
+{% load icones %}
+{% block title %}Conta criada{% endblock %}
+{% block conteudo %}
+<section class="painel" style="max-width:520px;margin:40px auto;gap:16px">
+  <div class="sucesso-icone">{% icone "check" 34 %}</div>
+  <h1 class="centro" style="font-size:22px">Conta criada</h1>
+  <p class="centro">Senha temporária de <strong>{{ dados.nome }}</strong>:</p>
+  <div class="senha-temporaria">{{ dados.senha }}</div>
+  <div class="aviso aviso-emergencia">{% icone "alerta" 18 %}<span>Esta senha é exibida uma única vez. Entregue-a pessoalmente; a troca será obrigatória no primeiro acesso.</span></div>
+  <a class="btn btn-primario btn-grande" href="{% url 'contas:usuarios' %}">Concluir</a>
+</section>
+{% endblock %}

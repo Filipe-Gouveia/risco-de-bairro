@@ -1,0 +1,8 @@
+{% extends "base/base.html" %}
+{% block title %}Página não encontrada{% endblock %}
+{% block corpo %}
+<main class="acesso" style="max-width:480px;margin:0 auto">
+  <div class="marca"><h1>Página não encontrada</h1><span>O endereço não existe ou você não tem acesso a este registro.</span></div>
+  <a class="btn btn-primario btn-grande" href="{% url 'raiz' %}">Voltar ao início</a>
+</main>
+{% endblock %}

@@ -1,0 +1,52 @@
+{% extends "base/central.html" %}
+{% load icones formatacao %}
+{% block title %}Usuários{% endblock %}
+{% block cabecalho %}
+<div class="cabecalho">
+  <div style="display:flex;flex-direction:column;gap:4px"><h1>Usuários</h1><span class="sub">Contas de moradores e da Central de Segurança</span></div>
+  <a class="btn btn-primario" href="{% url 'contas:usuario_novo' %}">{% icone "mais" 18 %}Novo usuário da Central</a>
+</div>
+{% endblock %}
+{% block conteudo %}
+<form method="get" class="painel-filtros">
+  <div class="campo largo"><label for="{{ filtro.busca.id_for_label }}">Pesquisar por nome, CPF ou e-mail</label>{{ filtro.busca }}</div>
+  <div class="campo"><label for="{{ filtro.perfil.id_for_label }}">Perfil de acesso</label>{{ filtro.perfil }}</div>
+  <div class="campo"><label for="{{ filtro.situacao.id_for_label }}">Situação</label>{{ filtro.situacao }}</div>
+  <div class="acoes"><button class="btn btn-primario" type="submit" style="min-height:40px">Filtrar</button><a class="btn-link" href="{% url 'contas:usuarios' %}">Limpar filtros</a></div>
+</form>
+<div class="tabela-caixa">
+  <table class="tabela">
+    <thead><tr><th>Nome</th><th>CPF</th><th>E-mail</th><th>Telefone</th><th>Perfil</th><th>Situação</th><th>Ações</th></tr></thead>
+    <tbody>
+    {% for u in pagina %}
+      <tr>
+        <td><div class="morador-celula"><span class="avatar avatar-p">{{ u.nome|iniciais }}</span><span class="forte">{{ u.nome }}</span></div></td>
+        <td>{{ u.cpf|cpf_mascarado }}</td>
+        <td>{{ u.email }}</td>
+        <td>{{ u.telefone|telefone }}</td>
+        <td>{{ u.get_perfil_display }}</td>
+        <td><span class="chip {% if u.is_active %}chip-ativa{% else %}chip-inativa{% endif %}">{% if u.is_active %}Ativa{% else %}Inativa{% endif %}</span></td>
+        <td>
+          <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+            <a class="acao" href="{% url 'contas:usuario_detalhe' u.codigo %}">Visualizar</a>
+            <a class="acao" href="{% url 'contas:usuario_editar' u.codigo %}">Editar</a>
+            {% if u.pk != user.pk %}
+            <form method="post" action="{% url 'contas:usuario_situacao' u.codigo %}">{% csrf_token %}
+              <input type="hidden" name="situacao" value="{% if u.is_active %}INATIVA{% else %}ATIVA{% endif %}">
+              <button type="submit" class="btn-link" {% if u.is_active %}style="color:#B91C1C"{% endif %}>{% if u.is_active %}Inativar{% else %}Ativar{% endif %}</button>
+            </form>
+            {% endif %}
+          </div>
+        </td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="7" class="centro muted">Nenhum usuário encontrado para os filtros selecionados.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+<div class="rodape-tabela">
+  <span>O CPF aparece mascarado na lista e completo em “Visualizar” e “Editar”. Você não pode inativar a própria conta nem a última conta ativa da Central.</span>
+  {% include "parciais/paginacao.html" %}
+</div>
+{% endblock %}

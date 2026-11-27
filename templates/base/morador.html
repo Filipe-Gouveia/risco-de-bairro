@@ -1,0 +1,23 @@
+{% extends "base/base.html" %}
+{% load icones %}
+{% block body_class %}app-morador{% endblock %}
+{% block corpo %}
+<div class="celular{% block celular_class %}{% endblock %}">
+  {% block topo %}{% endblock %}
+  <main class="conteudo" id="conteudo">
+    {% include "parciais/mensagens.html" %}
+    {% block conteudo %}{% endblock %}
+  </main>
+  {% block navegacao %}
+  {% with aba=request.resolver_match.url_name %}
+  <nav class="nav-inferior" aria-label="Navegação principal">
+    <a href="{% url 'ocorrencias:inicio' %}" {% if aba == 'inicio' %}aria-current="page"{% endif %}>{% icone "inicio" 22 %}Início</a>
+    <a href="{% url 'ocorrencias:minhas' %}" {% if aba == 'minhas' or aba == 'detalhe' or aba == 'registrar' or aba == 'enviada' %}aria-current="page"{% endif %}>{% icone "lista" 22 %}Ocorrências</a>
+    <a href="{% url 'ocorrencias:mapa' %}" {% if aba == 'mapa' %}aria-current="page"{% endif %}>{% icone "mapa" 22 %}Mapa</a>
+    <a href="{% url 'notificacoes:lista' %}" {% if aba == 'lista' %}aria-current="page"{% endif %}>{% icone "sino" 22 %}Notificações{% if total_nao_lidas %}<span class="selo" aria-label="{{ total_nao_lidas }} não lidas">{{ total_nao_lidas }}</span>{% endif %}</a>
+    <a href="{% url 'contas:minha_conta' %}" {% if aba == 'minha_conta' %}aria-current="page"{% endif %}>{% icone "conta" 22 %}Conta</a>
+  </nav>
+  {% endwith %}
+  {% endblock %}
+</div>
+{% endblock %}

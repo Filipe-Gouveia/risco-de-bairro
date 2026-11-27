@@ -1,0 +1,9 @@
+{% load icones %}{% if messages %}
+<div class="mensagens" role="status">
+  {% for m in messages %}
+  <div class="aviso {% if m.tags == 'error' %}aviso-erro{% elif m.tags == 'success' %}aviso-sucesso{% else %}aviso-info{% endif %}">
+    {% if m.tags == 'error' %}{% icone "erro" 18 %}{% else %}{% icone "check" 18 %}{% endif %}<span>{{ m }}</span>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}

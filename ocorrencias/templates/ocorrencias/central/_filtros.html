@@ -1,0 +1,11 @@
+<form method="get" class="painel-filtros">
+  {% if filtro.protocolo %}<div class="campo largo"><label for="{{ filtro.protocolo.id_for_label }}">Pesquisar por protocolo</label><input type="search" name="protocolo" id="{{ filtro.protocolo.id_for_label }}" value="{{ filtro.protocolo.value|default:'' }}" placeholder="Ex.: OC-2026-000147"></div>{% endif %}
+  {% if filtro.tipo %}<div class="campo"><label for="{{ filtro.tipo.id_for_label }}">Tipo</label>{{ filtro.tipo }}</div>{% endif %}
+  {% if filtro.status %}<div class="campo"><label for="{{ filtro.status.id_for_label }}">Status</label>{{ filtro.status }}</div>{% endif %}
+  {% if filtro.risco %}<div class="campo"><label for="{{ filtro.risco.id_for_label }}">Classificação de risco</label>{{ filtro.risco }}</div>{% endif %}
+  <div class="campo"><label for="{{ filtro.data_inicial.id_for_label }}">Período: de</label>{{ filtro.data_inicial }}</div>
+  <div class="campo"><label for="{{ filtro.data_final.id_for_label }}">até</label>{{ filtro.data_final }}</div>
+  {% if filtro.localizacao %}<div class="campo largo"><label for="{{ filtro.localizacao.id_for_label }}">Localização</label>{{ filtro.localizacao }}</div>{% endif %}
+  <div class="acoes"><button class="btn btn-primario" type="submit" style="min-height:40px">Filtrar</button><a class="btn-link" href="{{ request.path }}">Limpar filtros</a></div>
+  {% for e in filtro.data_final.errors %}<span class="erro-campo" style="width:100%">{{ e }}</span>{% endfor %}
+</form>

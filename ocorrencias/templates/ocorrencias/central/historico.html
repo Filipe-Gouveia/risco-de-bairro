@@ -1,0 +1,32 @@
+{% extends "base/central.html" %}
+{% load icones formatacao %}
+{% block title %}Histórico de ocorrências{% endblock %}
+{% block cabecalho %}{% include "parciais/cabecalho_central.html" with titulo="Histórico de ocorrências" subtitulo="Registros guardados por até 5 anos · somente consulta" %}{% endblock %}
+{% block conteudo %}
+{% include "ocorrencias/central/_filtros.html" %}
+<div class="tabela-caixa">
+  <table class="tabela">
+    <thead><tr><th>Protocolo · tipo</th><th>Data</th><th>Localização</th><th>Morador</th><th>Risco · status</th><th>Resultado do acompanhamento</th><th>Última alteração</th><th><span class="oculto-visual">Ações</span></th></tr></thead>
+    <tbody>
+    {% for r in pagina %}
+      <tr>
+        <td><span class="forte">{{ r.protocolo }}</span><br><span class="muted">{{ r.tipo|rotulo }}</span></td>
+        <td>{{ r.registrada_em|date:"d/m/Y" }}</td>
+        <td>{{ r.local }}</td>
+        <td>{{ r.morador_nome }}</td>
+        <td>{% if r.detalhes_eliminados %}<span class="chip chip-neutro">Registro resumido</span>{% else %}{% if r.risco %}<span class="chip {{ r.risco|classe_risco }}">{{ r.risco|rotulo }}</span>{% else %}<span class="chip chip-neutro">Não classificada</span>{% endif %} <span class="chip {{ r.status|classe_status }}">{{ r.status|rotulo }}</span>{% endif %}</td>
+        <td class="resumo">{{ r.resultado|default:"—" }}</td>
+        <td>{% if r.ultima_alteracao_em %}{{ r.ultima_alteracao_em|date:"d/m/Y H:i" }}<br><span class="muted">{{ r.ultima_alteracao_por }}</span>{% else %}—{% endif %}</td>
+        <td><a class="acao" href="{% url 'ocorrencias:central_detalhe' r.codigo %}?origem=historico">Ver detalhes</a></td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="8" class="centro muted">Não há ocorrências para os filtros selecionados.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+<div class="rodape-tabela">
+  <span><strong>Registro resumido:</strong> após 3 meses, a ocorrência mantém apenas protocolo, data, morador que registrou, local e tipo. O histórico de alterações não pode ser editado nem excluído.</span>
+  {% include "parciais/paginacao.html" %}
+</div>
+{% endblock %}

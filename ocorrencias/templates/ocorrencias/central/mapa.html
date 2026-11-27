@@ -1,0 +1,29 @@
+{% extends "base/central.html" %}
+{% load icones static %}
+{% block title %}Mapa de ocorrências{% endblock %}
+{% block head_extra %}{% include "base/leaflet.html" %}{% endblock %}
+{% block cabecalho %}
+<div class="cabecalho">
+  <div style="display:flex;flex-direction:column;gap:4px"><h1>Mapa de ocorrências</h1><span class="sub" id="total-mapa">Carregando…</span></div>
+  <div class="alternancia" role="group" aria-label="Alternar visualização">
+    <button type="button" data-camada="calor" aria-pressed="false">Mapa de calor</button>
+    <button type="button" data-camada="marcadores" aria-pressed="false">Marcadores</button>
+    <button type="button" data-camada="ambos" aria-pressed="true">Ambos</button>
+  </div>
+</div>
+{% endblock %}
+{% block conteudo %}
+{% include "ocorrencias/central/_filtros.html" %}
+<div class="mapa-central mapa-caixa" id="mapa-central" data-url="{% url 'ocorrencias:central_mapa_dados' %}?{{ request.GET.urlencode }}">
+  <div class="mapa-indisponivel">Mapa indisponível no momento. As ocorrências continuam disponíveis nas listas.</div>
+  <div class="legenda legenda-flutuante">
+    <strong>Legenda</strong>
+    <span class="item"><span class="cor cor-baixa"></span>Baixa (1 a 2)</span>
+    <span class="item"><span class="cor cor-media"></span>Média (3 a 5)</span>
+    <span class="item"><span class="cor cor-alta"></span>Alta concentração (6 ou mais)</span>
+    <span class="item"><span class="cor" style="width:12px;height:12px;background:#1E40AF;border:2px solid #fff;box-shadow:0 0 0 1px #94A3B8"></span>Local de uma ocorrência, na cor do status (clique para ver)</span>
+  </div>
+</div>
+{{ mapa|json_script:"dados-mapa" }}
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/mapa_calor.js' %}" defer></script>{% endblock %}

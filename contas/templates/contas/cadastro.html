@@ -1,0 +1,47 @@
+{% extends "base/morador.html" %}
+{% load icones %}
+{% block title %}Criar conta{% endblock %}
+{% block topo %}
+<header class="topo-titulo">
+  <a class="botao-voltar" href="{% url 'contas:entrar' %}" aria-label="Voltar">{% icone "voltar" 22 %}</a>
+  <h1>Criar conta</h1>
+</header>
+{% endblock %}
+{% block navegacao %}{% endblock %}
+{% block conteudo %}
+<div class="aviso aviso-info">{% icone "info" 18 %}<span>Todos os campos são obrigatórios. O cadastro é permitido para maiores de 18 anos.</span></div>
+<form method="post" enctype="multipart/form-data" class="form" novalidate>
+  {% csrf_token %}
+  {% include "parciais/erros_form.html" %}
+  {% include "parciais/campo.html" with campo=form.nome rotulo="Nome completo" obrigatorio=True %}
+  {% include "parciais/campo.html" with campo=form.cpf rotulo="CPF" obrigatorio=True %}
+  {% include "contas/_endereco.html" %}
+  {% include "parciais/campo.html" with campo=form.telefone rotulo="Telefone" obrigatorio=True %}
+  {% include "parciais/campo.html" with campo=form.email rotulo="E-mail" obrigatorio=True %}
+  <div class="linha">
+    {% include "parciais/campo.html" with campo=form.data_nascimento rotulo="Data de nascimento" obrigatorio=True %}
+    {% include "parciais/campo.html" with campo=form.sexo rotulo="Sexo" obrigatorio=True %}
+  </div>
+  <div class="campo{% if form.foto.errors %} com-erro{% endif %}">
+    <span class="rotulo">Foto de perfil *</span>
+    <label class="upload" for="{{ form.foto.id_for_label }}">
+      <strong>{% icone "camera" 20 %}<span data-nome-arquivo="{{ form.foto.id_for_label }}">Adicionar foto</span></strong>
+      <span class="dica">JPG ou PNG, até 15 MB</span>
+      <input type="file" name="foto" id="{{ form.foto.id_for_label }}" accept="image/jpeg,image/png" required>
+    </label>
+    {% for e in form.foto.errors %}<span class="erro-campo">{{ e }}</span>{% endfor %}
+  </div>
+  {% include "parciais/campo_senha.html" with campo=form.senha rotulo="Senha" obrigatorio=True dica="Mínimo de 8 caracteres, com letras e números." %}
+  {% include "parciais/campo_senha.html" with campo=form.confirmar_senha rotulo="Confirmar senha" obrigatorio=True %}
+  <div class="campo{% if form.aceite.errors %} com-erro{% endif %}">
+    <label class="checkbox" for="{{ form.aceite.id_for_label }}">
+      {{ form.aceite }}
+      <span>Li e concordo com a <a href="{% url 'contas:privacidade' %}" target="_blank" rel="noopener">Política de Privacidade</a> e com o uso dos meus dados para a comunicação com a segurança.</span>
+    </label>
+    {% for e in form.aceite.errors %}<span class="erro-campo">{{ e }}</span>{% endfor %}
+  </div>
+  <button type="submit" class="btn btn-primario btn-grande">Criar conta</button>
+  <p class="rodape-acesso">Já tem conta? <a href="{% url 'contas:entrar' %}">Entrar</a></p>
+</form>
+{% endblock %}
+{% block scripts %}{% load static %}<script src="{% static 'js/viacep.js' %}" defer></script>{% endblock %}

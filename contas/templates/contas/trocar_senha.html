@@ -1,0 +1,22 @@
+{% extends "base/base.html" %}
+{% load icones %}
+{% block title %}Trocar senha temporária{% endblock %}
+{% block corpo %}
+<main class="acesso" style="background:var(--fundo)">
+  <div class="painel" style="max-width:460px;width:100%;margin:0 auto;padding:32px;gap:20px">
+    <div class="marca">
+      <div class="logo">{% icone "escudo" 34 %}</div>
+      <h1>Crie sua senha</h1>
+      <span>Olá, {{ user.nome }}. No primeiro acesso, troque a senha temporária por uma senha só sua.</span>
+    </div>
+    <form method="post" class="form" novalidate>
+      {% csrf_token %}
+      {% include "parciais/erros_form.html" %}
+      {% include "parciais/campo_senha.html" with campo=form.nova_senha rotulo="Nova senha" obrigatorio=True dica="Mínimo de 8 caracteres, com letras e números." %}
+      {% include "parciais/campo_senha.html" with campo=form.confirmar_nova_senha rotulo="Confirmar nova senha" obrigatorio=True %}
+      <button type="submit" class="btn btn-primario btn-grande">Salvar senha</button>
+    </form>
+    <form method="post" action="{% url 'contas:sair' %}" class="centro">{% csrf_token %}<button type="submit" class="btn-link">Sair</button></form>
+  </div>
+</main>
+{% endblock %}
